@@ -1,0 +1,13 @@
+Place your .ogg sound files here:
+
+- clock-tick.ogg
+- tension-loop.ogg
+- sting-draw.ogg
+- gunshot.ogg
+- ricochet.ogg
+- whistle.ogg
+- flinch.ogg
+- winner-sting.ogg
+- loser-sting.ogg
+
+See the main README.md for details on each file.

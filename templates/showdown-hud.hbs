@@ -1,0 +1,81 @@
+{{!-- Showdown HUD - Cinematic overlay --}}
+
+{{#if active}}
+<div class="showdown-hud-container" data-phase="{{phase}}">
+
+  {{!-- Phase Banner --}}
+  <div class="showdown-hud-phase">
+    <div class="showdown-hud-phase-text">{{phaseLabel}}</div>
+    {{#if isStaredown}}
+      <div class="showdown-hud-round">Round {{tensionRound}}</div>
+    {{/if}}
+  </div>
+
+  {{!-- Duelist Portraits --}}
+  <div class="showdown-hud-portraits">
+
+    {{!-- PC Portrait (Left) --}}
+    {{#if pc}}
+    <div class="showdown-portrait showdown-portrait-pc {{#if pc.isWinner}}showdown-portrait-winner{{/if}} {{#if pc.nerve.hasFlinched}}showdown-portrait-flinched{{/if}}">
+      <div class="showdown-portrait-frame">
+        <img src="{{pc.img}}" alt="{{pc.name}}" class="showdown-portrait-img" />
+        <div class="showdown-portrait-vignette"></div>
+      </div>
+      <div class="showdown-portrait-name">{{pc.name}}</div>
+
+      {{#if pc.showNerve}}
+      <div class="showdown-nerve-display">
+        <div class="showdown-cylinder">
+          {{#each pc.chambers}}
+            <div class="showdown-bullet {{#if this.loaded}}showdown-bullet-loaded{{/if}}"></div>
+          {{/each}}
+        </div>
+        {{#if pc.nerve.hasFlinched}}
+          <div class="showdown-flinched-badge">FLINCHED</div>
+        {{/if}}
+      </div>
+      {{/if}}
+
+      {{#if pc.nerve.drawResult}}
+        <div class="showdown-portrait-draw-result">{{pc.nerve.drawResult}}</div>
+      {{/if}}
+    </div>
+    {{/if}}
+
+    {{!-- VS Badge --}}
+    <div class="showdown-hud-vs"><span>VS</span></div>
+
+    {{!-- NPC Portrait (Right) --}}
+    {{#if npc}}
+    <div class="showdown-portrait showdown-portrait-npc {{#if npc.isWinner}}showdown-portrait-winner{{/if}} {{#if npc.nerve.hasFlinched}}showdown-portrait-flinched{{/if}}">
+      <div class="showdown-portrait-frame">
+        <img src="{{npc.img}}" alt="{{npc.name}}" class="showdown-portrait-img" />
+        <div class="showdown-portrait-vignette"></div>
+      </div>
+      <div class="showdown-portrait-name">{{npc.name}}</div>
+
+      {{#if npc.showNerve}}
+      <div class="showdown-nerve-display">
+        <div class="showdown-cylinder">
+          {{#each npc.chambers}}
+            <div class="showdown-bullet {{#if this.loaded}}showdown-bullet-loaded{{/if}}"></div>
+          {{/each}}
+        </div>
+        {{#if npc.nerve.hasFlinched}}
+          <div class="showdown-flinched-badge">FLINCHED</div>
+        {{/if}}
+      </div>
+      {{/if}}
+
+      <div class="showdown-tell"></div>
+
+      {{#if npc.nerve.drawResult}}
+        <div class="showdown-portrait-draw-result">{{npc.nerve.drawResult}}</div>
+      {{/if}}
+    </div>
+    {{/if}}
+
+  </div>
+
+</div>
+{{/if}}

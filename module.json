@@ -1,0 +1,33 @@
+{
+  "id": "showdown-duel-system",
+  "title": "Showdown! Duel & Standoff System",
+  "description": "Cinematic spaghetti western duel mechanics — PC vs NPC standoffs with tension building, opposed draw rolls, and dramatic audio/visual flair.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.350"
+  },
+  "authors": [
+    {
+      "name": "YourName"
+    }
+  ],
+  "esmodules": [
+    "scripts/showdown.mjs"
+  ],
+  "styles": [
+    "styles/showdown.css"
+  ],
+  "socket": true,
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [],
+  "url": "",
+  "manifest": "",
+  "download": ""
+}

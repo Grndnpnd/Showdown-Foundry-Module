@@ -1,0 +1,1193 @@
+/* ============================================= */
+/*  SHOWDOWN! DUEL SYSTEM                        */
+/*  Spaghetti Western Aesthetic                  */
+/* ============================================= */
+
+/*
+ * FONT:
+ * This module uses "Rye" from Google Fonts for display text.
+ * If you want to self-host it, download from:
+ *   https://fonts.google.com/specimen/Rye
+ * and place the .woff2 file in a fonts/ folder.
+ *
+ * For now we import from Google Fonts CDN.
+ * If your Foundry server has no internet, replace this
+ * with a local @font-face declaration.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap');
+
+/* ============================================= */
+/*  CSS VARIABLES — Western Palette              */
+/* ============================================= */
+
+:root {
+  /* Core palette */
+  --showdown-sand:        #d4a76a;
+  --showdown-leather:     #8b5e3c;
+  --showdown-rust:        #a0522d;
+  --showdown-blood:       #8b0000;
+  --showdown-gunmetal:    #3a3a3a;
+  --showdown-black:       #1a1209;
+  --showdown-parchment:   #f5e6c8;
+  --showdown-gold:        #c9a84c;
+  --showdown-dust:        #c4a882;
+
+  /* Functional colors */
+  --showdown-success:     #5a7a3a;
+  --showdown-danger:      #a83232;
+  --showdown-highlight:   #e8c44a;
+  --showdown-muted:       #7a6b5a;
+
+  /* Fonts */
+  --showdown-font-display: 'Rye', 'Georgia', serif;
+  --showdown-font-body:    'Special Elite', 'Courier New', monospace;
+
+  /* Sizing */
+  --showdown-portrait-size: 140px;
+  --showdown-chamber-size:  14px;
+}
+
+/* ============================================= */
+/*  SHOWDOWN TRIGGER BUTTON (Combat Tracker)     */
+/* ============================================= */
+
+.showdown-trigger-wrapper {
+  width: 100%;
+  padding: 4px 0;
+}
+
+.showdown-trigger-btn {
+  width: 100%;
+  font-family: var(--showdown-font-display), Georgia, serif;
+  font-size: 0.95rem;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, #5a3a1a, #3a2008);
+  color: var(--showdown-parchment, #f5e6c8);
+  border: 2px solid #8b5e3c;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.showdown-trigger-btn:hover {
+  background: linear-gradient(180deg, #7a4a2a, #5a3018);
+  border-color: #c9a84c;
+  box-shadow: 0 0 12px rgba(201, 168, 76, 0.3);
+  transform: translateY(-1px);
+}
+
+.showdown-trigger-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* GM Panic / Emergency End Button */
+.showdown-panic-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  font-family: var(--showdown-font-body), monospace;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, #8b0000, #4a0000);
+  color: #fff;
+  border: 2px solid #ff4444;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(139, 0, 0, 0.5);
+  animation: showdown-panic-pulse 2s ease-in-out infinite;
+  pointer-events: all;
+}
+
+.showdown-panic-btn:hover {
+  background: linear-gradient(180deg, #aa0000, #6a0000);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+@keyframes showdown-panic-pulse {
+  0%, 100% { box-shadow: 0 2px 12px rgba(139, 0, 0, 0.5); }
+  50% { box-shadow: 0 2px 20px rgba(255, 0, 0, 0.7); }
+}
+
+/* ============================================= */
+/*  LETTERBOX BARS                               */
+/* ============================================= */
+
+#showdown-letterbox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.showdown-letterbox-bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 0;
+  background: var(--showdown-black);
+  transition: height 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.showdown-letterbox-top {
+  top: 0;
+  animation: showdown-letterbox-in 1.5s ease-out forwards;
+}
+
+.showdown-letterbox-bottom {
+  bottom: 0;
+  animation: showdown-letterbox-in 1.5s ease-out forwards;
+}
+
+@keyframes showdown-letterbox-in {
+  from { height: 0; }
+  to   { height: 8vh; }
+}
+
+/* ============================================= */
+/*  "DRAW!" FLASH                                */
+/* ============================================= */
+
+.showdown-draw-flash {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+  font-family: var(--showdown-font-display);
+  font-size: 12vw;
+  color: var(--showdown-parchment);
+  text-shadow:
+    0 0 40px rgba(200, 50, 0, 0.8),
+    0 0 80px rgba(200, 50, 0, 0.4),
+    4px 4px 0 var(--showdown-blood),
+    -2px -2px 0 var(--showdown-black);
+  letter-spacing: 0.15em;
+  z-index: 200;
+  pointer-events: none;
+  animation: showdown-draw-slam 0.4s cubic-bezier(0.17, 0.67, 0.12, 1.2) forwards,
+             showdown-draw-shake 0.1s 0.4s ease-in-out 3,
+             showdown-draw-fade 0.8s 1.5s ease-out forwards;
+}
+
+@keyframes showdown-draw-slam {
+  0%   { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+  60%  { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+@keyframes showdown-draw-shake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  25%      { transform: translate(-50%, -50%) rotate(-2deg); }
+  75%      { transform: translate(-50%, -50%) rotate(2deg); }
+}
+
+@keyframes showdown-draw-fade {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ============================================= */
+/*  HUD OVERLAY                                  */
+/* ============================================= */
+
+.showdown-hud {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.showdown-hud-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 9vh; /* Below letterbox */
+  width: 100%;
+}
+
+/* Phase Banner */
+.showdown-hud-phase {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.showdown-hud-phase-text {
+  font-family: var(--showdown-font-display);
+  font-size: 1.6rem;
+  color: var(--showdown-gold);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.showdown-hud-round {
+  font-family: var(--showdown-font-body);
+  font-size: 0.9rem;
+  color: var(--showdown-dust);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Portrait Layout */
+.showdown-hud-portraits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 700px;
+}
+
+/* VS Badge */
+.showdown-hud-vs {
+  font-family: var(--showdown-font-display);
+  font-size: 2rem;
+  color: var(--showdown-blood);
+  text-shadow: 2px 2px 0 var(--showdown-black);
+  animation: showdown-vs-pulse 2s ease-in-out infinite;
+}
+
+@keyframes showdown-vs-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.1); }
+}
+
+/* ============================================= */
+/*  PORTRAITS                                    */
+/* ============================================= */
+
+.showdown-portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  animation: showdown-portrait-enter 0.8s ease-out forwards;
+}
+
+.showdown-portrait-pc {
+  animation-name: showdown-portrait-enter-left;
+}
+
+.showdown-portrait-npc {
+  animation-name: showdown-portrait-enter-right;
+}
+
+@keyframes showdown-portrait-enter-left {
+  from { opacity: 0; transform: translateX(-60px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes showdown-portrait-enter-right {
+  from { opacity: 0; transform: translateX(60px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.showdown-portrait-frame {
+  position: relative;
+  width: var(--showdown-portrait-size);
+  height: var(--showdown-portrait-size);
+  border: 3px solid var(--showdown-leather);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow:
+    0 0 15px rgba(0, 0, 0, 0.6),
+    inset 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.showdown-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.2) contrast(1.1);
+  transition: filter 0.5s ease;
+}
+
+/* Winner glow */
+.showdown-portrait-winner .showdown-portrait-frame {
+  border-color: var(--showdown-gold);
+  box-shadow:
+    0 0 20px rgba(201, 168, 76, 0.5),
+    0 0 40px rgba(201, 168, 76, 0.2);
+}
+
+/* Flinched — desaturate and shake */
+.showdown-portrait-flinched .showdown-portrait-img {
+  filter: sepia(0.5) contrast(0.8) brightness(0.8);
+}
+
+.showdown-portrait-flinched .showdown-portrait-frame {
+  animation: showdown-flinch-shake 0.3s ease-in-out;
+  border-color: var(--showdown-danger);
+}
+
+@keyframes showdown-flinch-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-5px) rotate(-1deg); }
+  40%      { transform: translateX(5px) rotate(1deg); }
+  60%      { transform: translateX(-3px); }
+  80%      { transform: translateX(3px); }
+}
+
+/* Vignette overlay on portraits */
+.showdown-portrait-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
+  pointer-events: none;
+}
+
+.showdown-portrait-name {
+  font-family: var(--showdown-font-display);
+  font-size: 0.95rem;
+  color: var(--showdown-parchment);
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+  text-align: center;
+  max-width: var(--showdown-portrait-size);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Draw result number */
+.showdown-portrait-draw-result {
+  font-family: var(--showdown-font-display);
+  font-size: 1.8rem;
+  color: var(--showdown-highlight);
+  text-shadow: 2px 2px 0 var(--showdown-black);
+  animation: showdown-result-pop 0.5s cubic-bezier(0.17, 0.67, 0.12, 1.5);
+}
+
+@keyframes showdown-result-pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* ============================================= */
+/*  NERVE METER (Revolver Cylinder)              */
+/* ============================================= */
+
+.showdown-nerve-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.showdown-cylinder {
+  display: flex;
+  gap: 4px;
+}
+
+.showdown-bullet {
+  width: var(--showdown-chamber-size);
+  height: var(--showdown-chamber-size);
+  border-radius: 50%;
+  border: 2px solid var(--showdown-gunmetal);
+  background: var(--showdown-black);
+  transition: all 0.3s ease;
+}
+
+.showdown-bullet-loaded {
+  background: var(--showdown-gold);
+  border-color: var(--showdown-sand);
+  box-shadow: 0 0 6px rgba(201, 168, 76, 0.6);
+  animation: showdown-bullet-load 0.4s ease-out;
+}
+
+@keyframes showdown-bullet-load {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+.showdown-flinched-badge {
+  font-family: var(--showdown-font-display);
+  font-size: 0.65rem;
+  color: var(--showdown-danger);
+  text-shadow: 1px 1px 0 var(--showdown-black);
+  letter-spacing: 0.1em;
+  animation: showdown-flinch-flash 0.5s ease-in-out 3;
+}
+
+@keyframes showdown-flinch-flash {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+/* NPC Tell */
+.showdown-tell {
+  font-size: 1.2rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  min-height: 1.5em;
+}
+
+.showdown-tell-active {
+  opacity: 1;
+  animation: showdown-tell-pop 0.3s ease-out;
+}
+
+@keyframes showdown-tell-pop {
+  from { transform: scale(1.5); }
+  to   { transform: scale(1); }
+}
+
+/* ============================================= */
+/*  TRACKER PANEL                                */
+/* ============================================= */
+
+.showdown-tracker {
+  font-family: var(--showdown-font-body);
+  background:
+    linear-gradient(180deg, rgba(26, 18, 9, 0.95), rgba(60, 40, 20, 0.9));
+  border: 2px solid var(--showdown-leather) !important;
+}
+
+.showdown-tracker-inner {
+  padding: 8px;
+}
+
+/* Phase Banner */
+.showdown-phase-banner {
+  text-align: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--showdown-leather);
+  margin-bottom: 10px;
+}
+
+.showdown-phase-label {
+  font-family: var(--showdown-font-display);
+  font-size: 1.2rem;
+  color: var(--showdown-gold);
+  letter-spacing: 0.15em;
+}
+
+.showdown-tension-counter {
+  font-family: var(--showdown-font-body);
+  font-size: 0.8rem;
+  color: var(--showdown-dust);
+  margin-top: 2px;
+}
+
+/* Duelist Cards in Tracker */
+.showdown-duelists {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.showdown-duelist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--showdown-gunmetal);
+  border-radius: 4px;
+  width: 100%;
+}
+
+.showdown-duelist-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 3px;
+  border: 2px solid var(--showdown-leather);
+  object-fit: cover;
+  filter: sepia(0.15);
+}
+
+.showdown-duelist-name {
+  font-family: var(--showdown-font-display);
+  font-size: 0.85rem;
+  color: var(--showdown-parchment);
+  flex: 1;
+}
+
+.showdown-winner {
+  border-color: var(--showdown-gold);
+  box-shadow: 0 0 8px rgba(201, 168, 76, 0.3);
+}
+
+.showdown-vs {
+  font-family: var(--showdown-font-display);
+  font-size: 1.1rem;
+  color: var(--showdown-blood);
+  text-shadow: 1px 1px 0 var(--showdown-black);
+  text-align: center;
+}
+
+/* Nerve Meter in Tracker */
+.showdown-nerve-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.showdown-nerve-label {
+  font-size: 0.7rem;
+  color: var(--showdown-gold);
+}
+
+.showdown-nerve-chambers {
+  display: flex;
+  gap: 3px;
+}
+
+.showdown-chamber {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--showdown-gunmetal);
+  background: var(--showdown-black);
+}
+
+.showdown-chamber-filled {
+  background: var(--showdown-gold);
+  border-color: var(--showdown-sand);
+}
+
+.showdown-chamber-flinched {
+  background: var(--showdown-danger) !important;
+  border-color: var(--showdown-blood) !important;
+}
+
+.showdown-flinch-label {
+  font-size: 0.65rem;
+  color: var(--showdown-danger);
+  font-weight: bold;
+}
+
+/* Decision Status */
+.showdown-decision-status {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.showdown-decision-made {
+  color: var(--showdown-success);
+}
+
+.showdown-decision-waiting {
+  color: var(--showdown-muted);
+  animation: showdown-waiting-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes showdown-waiting-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* Draw result in tracker */
+.showdown-draw-result {
+  font-family: var(--showdown-font-display);
+  font-size: 0.9rem;
+  color: var(--showdown-highlight);
+}
+
+/* ============================================= */
+/*  BUTTONS                                      */
+/* ============================================= */
+
+.showdown-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.showdown-btn {
+  font-family: var(--showdown-font-body);
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border: 1px solid var(--showdown-leather);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  width: 100%;
+}
+
+.showdown-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.showdown-btn-hold {
+  background: linear-gradient(180deg, var(--showdown-gunmetal), #2a2a2a);
+  color: var(--showdown-parchment);
+  border-color: var(--showdown-muted);
+}
+
+.showdown-btn-hold:hover {
+  background: linear-gradient(180deg, #4a4a4a, var(--showdown-gunmetal));
+}
+
+.showdown-btn-draw {
+  background: linear-gradient(180deg, var(--showdown-blood), #5a0000);
+  color: var(--showdown-parchment);
+  border-color: var(--showdown-rust);
+}
+
+.showdown-btn-draw:hover {
+  background: linear-gradient(180deg, #a00000, var(--showdown-blood));
+  box-shadow: 0 0 12px rgba(139, 0, 0, 0.4);
+}
+
+.showdown-btn-advance {
+  background: linear-gradient(180deg, var(--showdown-leather), #6a4020);
+  color: var(--showdown-parchment);
+}
+
+.showdown-btn-draw-resolve {
+  background: linear-gradient(180deg, var(--showdown-blood), #5a0000);
+  color: var(--showdown-highlight);
+  font-family: var(--showdown-font-display);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  animation: showdown-btn-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes showdown-btn-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(139, 0, 0, 0.3); }
+  50%      { box-shadow: 0 0 20px rgba(200, 50, 0, 0.6); }
+}
+
+.showdown-btn-shot {
+  background: linear-gradient(180deg, #4a3a20, #2a1a08);
+  color: var(--showdown-gold);
+  font-family: var(--showdown-font-display);
+  border-color: var(--showdown-gold);
+}
+
+.showdown-btn-end {
+  background: transparent;
+  color: var(--showdown-muted);
+  border-color: var(--showdown-muted);
+  font-size: 0.75rem;
+  margin-top: 8px;
+}
+
+.showdown-btn-end:hover {
+  color: var(--showdown-parchment);
+  border-color: var(--showdown-parchment);
+}
+
+.showdown-gm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.showdown-gm-label {
+  font-family: var(--showdown-font-display);
+  font-size: 0.75rem;
+  color: var(--showdown-sand);
+  text-align: center;
+}
+
+.showdown-gm-npc-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.showdown-gm-npc-buttons .showdown-btn {
+  flex: 1;
+}
+
+.showdown-player-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.showdown-player-actions .showdown-btn {
+  flex: 1;
+}
+
+.showdown-waiting-text {
+  text-align: center;
+  color: var(--showdown-muted);
+  font-style: italic;
+  font-size: 0.8rem;
+  animation: showdown-waiting-pulse 1.5s ease-in-out infinite;
+}
+
+/* ============================================= */
+/*  CHAT MESSAGE STYLING                         */
+/* ============================================= */
+
+.showdown-chat {
+  font-family: var(--showdown-font-body);
+  padding: 8px 10px;
+  border-left: 3px solid var(--showdown-leather);
+  margin: 4px 0;
+  background: linear-gradient(90deg, rgba(139, 94, 60, 0.15), transparent);
+  border-radius: 0 4px 4px 0;
+}
+
+.showdown-chat-announce {
+  font-family: var(--showdown-font-display);
+  font-size: 0.95rem;
+  text-align: center;
+  border-left-color: var(--showdown-gold);
+  background: linear-gradient(90deg, rgba(201, 168, 76, 0.15), transparent);
+  padding: 12px;
+}
+
+.showdown-chat-nerve {
+  border-left-color: var(--showdown-gunmetal);
+}
+
+.showdown-nerve-result {
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.showdown-nerve-success {
+  color: var(--showdown-success);
+}
+
+.showdown-nerve-fail {
+  color: var(--showdown-danger);
+  font-weight: bold;
+}
+
+.showdown-chat-draw {
+  border-left-color: var(--showdown-blood);
+  background: linear-gradient(90deg, rgba(139, 0, 0, 0.15), transparent);
+}
+
+.showdown-chat-draw-call {
+  font-family: var(--showdown-font-display);
+  border-left-color: var(--showdown-blood);
+  font-size: 1rem;
+}
+
+.showdown-chat-draw-result {
+  font-family: var(--showdown-font-display);
+  border-left-color: var(--showdown-gold);
+  text-align: center;
+}
+
+.showdown-draw-totals {
+  margin-top: 6px;
+  font-family: var(--showdown-font-body);
+  font-size: 0.85rem;
+}
+
+.showdown-chat-shot {
+  border-left-color: var(--showdown-rust);
+}
+
+.showdown-advantage {
+  color: var(--showdown-success);
+  font-size: 0.85rem;
+}
+
+.showdown-disadvantage {
+  color: var(--showdown-danger);
+  font-size: 0.85rem;
+}
+
+.showdown-chat-damage {
+  border-left-color: var(--showdown-blood);
+  background: linear-gradient(90deg, rgba(139, 0, 0, 0.2), transparent);
+}
+
+.showdown-chat-resolution {
+  border-left-color: var(--showdown-gold);
+}
+
+.showdown-hit {
+  color: var(--showdown-danger);
+  font-weight: bold;
+  font-size: 1rem;
+  margin-top: 4px;
+}
+
+.showdown-miss {
+  color: var(--showdown-muted);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.showdown-draw-bonus {
+  font-size: 0.85rem;
+  color: var(--showdown-gold);
+}
+
+.showdown-nat20 {
+  color: var(--showdown-highlight) !important;
+  font-weight: bold;
+  text-shadow: 0 0 6px rgba(232, 196, 74, 0.5);
+}
+
+.showdown-nerve-applied {
+  font-size: 0.8rem;
+  color: var(--showdown-sand);
+}
+
+.showdown-chat-hold {
+  border-left-color: var(--showdown-gunmetal);
+  font-style: italic;
+}
+
+/* ============================================= */
+/*  STAREDOWN PHASE ANIMATION                    */
+/*  Subtle vignette pulse on the whole page      */
+/* ============================================= */
+
+.showdown-hud-container[data-phase="staredown"] {
+  animation: showdown-tension-vignette 3s ease-in-out infinite;
+}
+
+@keyframes showdown-tension-vignette {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(0.95); }
+}
+
+/* ============================================= */
+/*  RESPONSIVE                                   */
+/* ============================================= */
+
+@media (max-width: 800px) {
+  :root {
+    --showdown-portrait-size: 100px;
+  }
+
+  .showdown-hud-phase-text {
+    font-size: 1.2rem;
+  }
+
+  .showdown-draw-flash {
+    font-size: 8vw;
+  }
+}
+
+/* ============================================= */
+/*  WINNER SCREEN — EPIC                         */
+/* ============================================= */
+
+.showdown-winner-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 1000;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.showdown-winner-backdrop {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(80, 10, 10, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 50%, rgba(196, 169, 106, 0.15) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(20, 12, 5, 0.9) 40%, rgba(0,0,0,0.95) 100%);
+  animation: showdown-bg-pulse 3s ease-in-out infinite;
+}
+
+@keyframes showdown-bg-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.9; }
+}
+
+/* ---- Decorative stars ---- */
+.showdown-winner-deco {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  font-size: 120px;
+  color: rgba(196, 169, 106, 0.06);
+  animation: showdown-deco-spin 20s linear infinite;
+}
+.showdown-winner-deco-left { left: 5%; }
+.showdown-winner-deco-right { right: 5%; animation-direction: reverse; }
+@keyframes showdown-deco-spin {
+  from { transform: translateY(-50%) rotate(0deg); }
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* ---- Panel layout ---- */
+.showdown-winner-panel {
+  position: absolute;
+  top: 50%; transform: translateY(-55%);
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+
+.showdown-winner-panel-loser {
+  left: 8%;
+  animation: showdown-loser-slide 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+.showdown-winner-panel-victor {
+  right: 8%;
+  animation: showdown-victor-slide 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+  opacity: 0;
+}
+
+@keyframes showdown-loser-slide {
+  0%  { transform: translateY(-55%) translateX(-120px) scale(1.1); opacity: 0; }
+  60% { transform: translateY(-55%) translateX(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-55%) translateX(10px) scale(0.92); opacity: 0.6; }
+}
+@keyframes showdown-victor-slide {
+  0%  { transform: translateY(-55%) translateX(120px) scale(0.7); opacity: 0; }
+  60% { transform: translateY(-55%) translateX(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-55%) translateX(-15px) scale(1.05); opacity: 1; }
+}
+
+/* ---- Portrait frames ---- */
+.showdown-winner-portrait-frame {
+  position: relative;
+  border-radius: 50%;
+}
+
+.showdown-winner-portrait {
+  width: 200px; height: 200px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid;
+}
+
+.showdown-winner-frame-loser .showdown-winner-portrait {
+  border-color: #555;
+  filter: grayscale(80%) brightness(0.4);
+  width: 220px; height: 220px;
+}
+
+.showdown-winner-frame-victor .showdown-winner-portrait {
+  border-color: var(--showdown-gold, #c4a96a);
+  width: 320px; height: 320px;
+  border-width: 6px;
+  box-shadow:
+    0 0 50px rgba(196, 169, 106, 0.5),
+    0 0 100px rgba(196, 169, 106, 0.25),
+    inset 0 0 40px rgba(0, 0, 0, 0.3);
+  animation: showdown-winner-portrait-glow 2.5s ease-in-out infinite;
+}
+
+@keyframes showdown-winner-portrait-glow {
+  0%, 100% { box-shadow: 0 0 40px rgba(196, 169, 106, 0.5), 0 0 80px rgba(196, 169, 106, 0.2), inset 0 0 30px rgba(0,0,0,0.3); }
+  50% { box-shadow: 0 0 60px rgba(196, 169, 106, 0.7), 0 0 120px rgba(196, 169, 106, 0.3), inset 0 0 30px rgba(0,0,0,0.3); }
+}
+
+/* X over loser */
+.showdown-winner-x {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 100px; color: rgba(180, 30, 30, 0.7);
+  text-shadow: 0 0 20px rgba(180, 30, 30, 0.5);
+  animation: showdown-x-stamp 0.7s cubic-bezier(0.17, 0.67, 0.3, 1.3) 2s both;
+  pointer-events: none;
+}
+@keyframes showdown-x-stamp {
+  from { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Crown/star over winner */
+.showdown-winner-crown {
+  position: absolute; top: -20px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 48px; color: var(--showdown-gold, #c4a96a);
+  text-shadow: 0 0 20px rgba(196, 169, 106, 0.8);
+  animation: showdown-crown-bounce 2s ease-in-out infinite 1.5s;
+}
+@keyframes showdown-crown-bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
+}
+
+/* ---- Names ---- */
+.showdown-winner-name {
+  font-family: var(--showdown-font-display, 'Rye', serif);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  text-align: center;
+}
+.showdown-winner-loser-name {
+  font-size: 1.6rem; color: #777;
+}
+.showdown-winner-victor-name {
+  font-size: 3rem;
+  color: var(--showdown-gold, #c4a96a);
+  animation: showdown-name-reveal 1.4s ease-out 1.2s both;
+}
+@keyframes showdown-name-reveal {
+  from { letter-spacing: 20px; opacity: 0; transform: scale(1.1); }
+  to { letter-spacing: 3px; opacity: 1; transform: scale(1); }
+}
+
+/* ---- Tags ---- */
+.showdown-winner-tag {
+  font-family: var(--showdown-font-body, 'Special Elite', monospace);
+  letter-spacing: 6px; text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+.showdown-winner-loser-tag {
+  font-size: 1.1rem; color: #8b0000;
+  animation: showdown-tag-stamp 0.6s ease-out 2.5s both;
+}
+.showdown-winner-victor-tag {
+  font-size: 1.4rem;
+  color: var(--showdown-parchment, #e8d5b0);
+  animation: showdown-tag-stamp 0.6s ease-out 2s both;
+}
+@keyframes showdown-tag-stamp {
+  from { transform: scale(2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ---- Center piece ---- */
+.showdown-winner-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 2;
+}
+
+.showdown-winner-burst {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(196, 169, 106, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: showdown-burst-pulse 2s ease-in-out infinite;
+}
+@keyframes showdown-burst-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+  50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.8; }
+}
+
+.showdown-winner-vs-text {
+  font-family: var(--showdown-font-display, 'Rye', serif);
+  font-size: 1.2rem;
+  color: rgba(196, 169, 106, 0.4);
+  letter-spacing: 12px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  animation: showdown-vs-fade 1.5s ease-out 0.5s both;
+}
+@keyframes showdown-vs-fade {
+  from { opacity: 0; letter-spacing: 30px; }
+  to { opacity: 0.4; letter-spacing: 12px; }
+}
+
+.showdown-winner-result-text {
+  font-family: var(--showdown-font-body, 'Special Elite', monospace);
+  font-size: 1.6rem;
+  color: var(--showdown-gold, #c4a96a);
+  text-shadow: 0 0 20px rgba(196, 169, 106, 0.6), 0 4px 12px rgba(0,0,0,0.9);
+  letter-spacing: 2px;
+  font-style: italic;
+  max-width: 500px;
+  line-height: 1.4;
+  animation: showdown-result-slam 1s cubic-bezier(0.17, 0.67, 0.3, 1.1) 3s both;
+}
+@keyframes showdown-result-slam {
+  0% { transform: scale(0) translateY(20px); opacity: 0; }
+  60% { transform: scale(1.05) translateY(-5px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* ---- Bottom banner ---- */
+.showdown-winner-banner {
+  position: absolute;
+  bottom: 60px; left: 0; right: 0;
+  display: flex; justify-content: center;
+  animation: showdown-banner-slide 1s ease-out 3.5s both;
+}
+@keyframes showdown-banner-slide {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.showdown-winner-banner-inner {
+  font-family: var(--showdown-font-display, 'Rye', serif);
+  font-size: 0.9rem;
+  color: var(--showdown-parchment, #e8d5b0);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  padding: 12px 60px;
+  border-top: 2px solid rgba(196, 169, 106, 0.3);
+  border-bottom: 2px solid rgba(196, 169, 106, 0.3);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.showdown-winner-dismiss {
+  position: absolute;
+  bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--showdown-font-body, 'Special Elite', monospace);
+  font-size: 0.8rem;
+  color: rgba(196, 169, 106, 0.3);
+  animation: showdown-dismiss-pulse 2s ease-in-out infinite;
+}
+
+@keyframes showdown-dismiss-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+/* ============================================= */
+/*  NERVE STATE STYLES                           */
+/* ============================================= */
+
+.showdown-nerve-comeback {
+  color: #ffd700 !important;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+  animation: showdown-comeback-flash 0.5s ease-in-out 3;
+}
+
+@keyframes showdown-comeback-flash {
+  0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+  50%      { text-shadow: 0 0 25px rgba(255, 215, 0, 0.9); }
+}
+
+.showdown-nerve-shaken {
+  color: #c44 !important;
+  font-style: italic;
+}
+
+.showdown-nerve-steeled {
+  color: #ffd700 !important;
+  font-weight: bold;
+}
+
+.showdown-chat-nerve-comeback {
+  border-left: 3px solid #ffd700 !important;
+  background: rgba(255, 215, 0, 0.05) !important;
+}
+
+.showdown-chat-gm-hint {
+  border-left: 3px solid #666 !important;
+  background: rgba(100, 100, 100, 0.1) !important;
+  font-size: 0.9em;
+}
+
+.showdown-atmosphere {
+  font-style: italic;
+  color: #999;
+  margin-bottom: 6px;
+  font-size: 0.95em;
+}
+
+.showdown-nerve-flavor {
+  color: #c4a96a;
+  margin: 4px 0;
+}
+
+.showdown-nerve-formula {
+  font-size: 0.85em;
+  color: #888;
+}

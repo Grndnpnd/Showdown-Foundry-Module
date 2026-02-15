@@ -1,0 +1,88 @@
+{
+  "SHOWDOWN": {
+    "ModuleTitle": "Showdown! Duel System",
+
+    "Settings": {
+      "MaxTensionRounds": "Max Tension Rounds",
+      "MaxTensionRoundsHint": "Maximum staredown rounds before a forced draw.",
+      "NerveDCBase": "Nerve DC Base",
+      "NerveDCBaseHint": "Starting DC for nerve checks (increases each round).",
+      "NerveDCIncrement": "Nerve DC Increment",
+      "NerveDCIncrementHint": "How much the Nerve DC increases per round.",
+      "NerveBonusPerRound": "Nerve Bonus Per Round",
+      "NerveBonusPerRoundHint": "Bonus to draw roll gained per round of Holding Steady.",
+      "DrawAdvantageThreshold": "Draw Advantage Threshold",
+      "DrawAdvantageThresholdHint": "Gap between draw rolls needed to grant advantage on the shot.",
+      "AutoCrit": "Auto-Crit on Hit",
+      "AutoCritHint": "All Showdown hits are automatic critical hits (doubled damage dice).",
+      "DrawBonusTier1": "Draw Bonus Tier 1 (Threshold)",
+      "DrawBonusTier1Hint": "Draw roll total needed for +1d4 bonus damage.",
+      "DrawBonusTier2": "Draw Bonus Tier 2 (Threshold)",
+      "DrawBonusTier2Hint": "Draw roll total needed for +1d6 bonus damage.",
+      "DrawBonusTier3": "Draw Bonus Tier 3 (Threshold)",
+      "DrawBonusTier3Hint": "Draw roll total needed for +1d8 bonus damage.",
+      "BaseWeaponDamage": "Base Weapon Damage",
+      "BaseWeaponDamageHint": "Default weapon damage dice if no weapon is equipped (e.g. 1d10).",
+      "EnableAudio": "Enable Audio",
+      "EnableAudioHint": "Play dramatic sound effects during showdowns.",
+      "EnableCanvasZoom": "Enable Canvas Zoom",
+      "EnableCanvasZoomHint": "Cinematic zoom toward duelists during the staredown.",
+      "EnableLetterbox": "Enable Letterbox Bars",
+      "EnableLetterboxHint": "Show cinematic black bars during showdowns."
+    },
+
+    "Tracker": {
+      "Title": "⚔ SHOWDOWN",
+      "PhaseStaredown": "THE STAREDOWN",
+      "PhaseDraw": "THE DRAW",
+      "PhaseShot": "THE SHOT",
+      "PhaseResolution": "RESOLUTION",
+      "TensionRound": "Tension Round {round}",
+      "NerveBonus": "Nerve: +{bonus}",
+      "HoldSteady": "Hold Steady",
+      "GoForIt": "Go for It!",
+      "FireShot": "Take the Shot",
+      "WaitingForDecision": "Waiting...",
+      "AdvanceRound": "Advance Round",
+      "EndShowdown": "End Showdown"
+    },
+
+    "HUD": {
+      "VS": "VS",
+      "Draw": "DRAW!",
+      "Nerve": "NERVE",
+      "Flinched": "FLINCHED!"
+    },
+
+    "Chat": {
+      "ShowdownBegins": "🤠 A Showdown begins between <strong>{pc}</strong> and <strong>{npc}</strong>!",
+      "HoldSteady": "✊ <strong>{name}</strong> holds steady... nerve building.",
+      "GoForIt": "⚡ <strong>{name}</strong> goes for it!",
+      "Flinch": "😰 <strong>{name}</strong> flinches! Nerve shattered.",
+      "NerveCheck": "Nerve Check (DC {dc})",
+      "NerveHeld": "✊ Holds steady...",
+      "NerveFailed": "😰 Flinches!",
+      "DrawRoll": "⚡ DRAW!",
+      "DrawFaster": "💨 <strong>{name}</strong> draws first!",
+      "ShotFired": "🔫 <strong>{name}</strong> takes the shot!",
+      "ShotCrit": "💥 BANG! (Critical Hit + Draw Bonus)",
+      "DrawBonusTier1": "💨 Lightning quick — +1d4",
+      "DrawBonusTier2": "⚡ Fastest hand in the west — +1d6",
+      "DrawBonusTier3": "🔥 Unholy fast — +1d8",
+      "DrawBonusNat20": "🎯 Legendary draw — +1d10",
+      "ShowdownEnd": "The dust settles...",
+      "WalkAway": "🚶 <strong>{name}</strong> walks away from the showdown."
+    },
+
+    "Dialog": {
+      "StartShowdownTitle": "Showdown!",
+      "StartShowdownContent": "<p>Start a <strong>Showdown</strong> duel between <em>{pc}</em> and <em>{npc}</em>?</p>",
+      "PlayerDecisionTitle": "Your Move, {name}",
+      "PlayerDecisionContent": "<p>The tension is thick. What do you do?</p>",
+      "GMDecisionTitle": "{name}'s Move",
+      "GMDecisionContent": "<p>What does <strong>{name}</strong> do?</p>",
+      "Yes": "Draw!",
+      "No": "Not yet..."
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{{!-- Showdown Tracker - Sidebar panel --}}
+
+{{#if active}}
+<div class="showdown-tracker-inner" data-phase="{{phase}}">
+
+  {{!-- Phase Banner --}}
+  <div class="showdown-phase-banner">
+    <div class="showdown-phase-label">{{phaseLabel}}</div>
+    {{#if isStaredown}}
+      <div class="showdown-tension-counter">Round {{tensionRound}} / {{maxRounds}}</div>
+    {{/if}}
+    {{#if isShot}}
+      {{#unless isShotDone}}
+        <div class="showdown-tension-counter">Exchange {{exchangeCount}}</div>
+      {{/unless}}
+    {{/if}}
+  </div>
+
+  {{!-- Duelist Cards --}}
+  <div class="showdown-duelists">
+
+    {{!-- PC Card --}}
+    {{#if pc}}
+    <div class="showdown-duelist showdown-duelist-pc">
+      <img class="showdown-duelist-img" src="{{pc.img}}" alt="{{pc.name}}" />
+      <div class="showdown-duelist-name">{{pc.name}}</div>
+
+      {{#if pc.showNerve}}
+      <div class="showdown-nerve-meter">
+        <div class="showdown-nerve-label">Nerve: +{{pcNerveBonus}} to draw</div>
+        <div class="showdown-nerve-chambers">
+          {{#each pc.chambers}}
+            <div class="showdown-chamber {{#if this.loaded}}showdown-chamber-filled{{/if}} {{#if ../pc.nerve.hasFlinched}}showdown-chamber-flinched{{/if}}"></div>
+          {{/each}}
+        </div>
+        {{#if pc.nerve.hasFlinched}}
+          <div class="showdown-flinch-label">FLINCHED!</div>
+        {{/if}}
+      </div>
+      {{/if}}
+
+      {{#if isStaredown}}
+        {{#if pc.decisionMade}}
+          <div class="showdown-decision-status showdown-decision-made">✓ Decision locked in</div>
+        {{else}}
+          <div class="showdown-decision-status showdown-decision-waiting">Waiting...</div>
+        {{/if}}
+      {{/if}}
+
+      {{#if isShot}}
+        {{#if pc.nerve.drawResult}}
+          <div class="showdown-draw-result">Draw: <strong>{{pc.nerve.drawResult}}</strong></div>
+        {{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+
+    <div class="showdown-vs">VS</div>
+
+    {{!-- NPC Card --}}
+    {{#if npc}}
+    <div class="showdown-duelist showdown-duelist-npc">
+      <img class="showdown-duelist-img" src="{{npc.img}}" alt="{{npc.name}}" />
+      <div class="showdown-duelist-name">{{npc.name}}</div>
+
+      {{#if npc.showNerve}}
+      <div class="showdown-nerve-meter">
+        <div class="showdown-nerve-label">Nerve: +{{npcNerveBonus}} to draw</div>
+        <div class="showdown-nerve-chambers">
+          {{#each npc.chambers}}
+            <div class="showdown-chamber {{#if this.loaded}}showdown-chamber-filled{{/if}} {{#if ../npc.nerve.hasFlinched}}showdown-chamber-flinched{{/if}}"></div>
+          {{/each}}
+        </div>
+        {{#if npc.nerve.hasFlinched}}
+          <div class="showdown-flinch-label">FLINCHED!</div>
+        {{/if}}
+      </div>
+      {{/if}}
+
+      {{#if isStaredown}}
+        {{#if npc.decisionMade}}
+          <div class="showdown-decision-status showdown-decision-made">✓ Decision locked in</div>
+        {{else}}
+          <div class="showdown-decision-status showdown-decision-waiting">Waiting...</div>
+        {{/if}}
+      {{/if}}
+
+      {{#if isShot}}
+        {{#if npc.nerve.drawResult}}
+          <div class="showdown-draw-result">Draw: <strong>{{npc.nerve.drawResult}}</strong></div>
+        {{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+
+  </div>
+
+  {{!-- Action Buttons --}}
+  <div class="showdown-actions">
+
+    {{!-- STAREDOWN PHASE --}}
+    {{#if isStaredown}}
+      {{#if isPC}}
+        {{#unless pc.decisionMade}}
+        <div class="showdown-player-actions">
+          <button type="button" class="showdown-btn showdown-btn-hold" data-action="pcHold">✊ Hold Steady</button>
+          <button type="button" class="showdown-btn showdown-btn-draw" data-action="pcDraw">⚡ Go for It!</button>
+        </div>
+        {{/unless}}
+      {{/if}}
+
+      {{#if isGM}}
+        <div class="showdown-gm-actions">
+          <div class="showdown-gm-label">{{npc.name}}'s Decision:</div>
+          {{#unless npc.decisionMade}}
+          <div class="showdown-gm-npc-buttons">
+            <button type="button" class="showdown-btn showdown-btn-hold" data-action="npcHold">✊ Hold</button>
+            <button type="button" class="showdown-btn showdown-btn-draw" data-action="npcDraw">⚡ Draw</button>
+          </div>
+          {{/unless}}
+          <hr />
+          <button type="button" class="showdown-btn showdown-btn-advance" data-action="advanceRound">⏩ Advance Round</button>
+        </div>
+      {{/if}}
+    {{/if}}
+
+    {{!-- DRAW PHASE --}}
+    {{#if isDraw}}
+      {{#if isDrawReady}}
+        {{#if isGM}}
+          <div class="showdown-draw-info">
+            <p>🎯 {{pc.name}}: 1d20 + DEX + {{pcNerveBonus}}</p>
+            <p>🎯 {{npc.name}}: 1d20 + DEX + {{npcNerveBonus}}</p>
+          </div>
+          <button type="button" class="showdown-btn showdown-btn-draw-resolve" data-action="resolveDraw">🎲 Roll the Draw!</button>
+        {{else}}
+          <div class="showdown-waiting-text">⚡ Get ready to draw...</div>
+        {{/if}}
+      {{/if}}
+      {{#if isDrawWaitingPC}}
+        <div class="showdown-waiting-text">⏳ Waiting for {{pc.name}} to draw...</div>
+      {{/if}}
+      {{#if isDrawWaitingResolve}}
+        <div class="showdown-waiting-text">⏳ Resolving draw...</div>
+      {{/if}}
+    {{/if}}
+
+    {{!-- SHOT PHASE --}}
+    {{#if isShot}}
+      {{#if isShotDone}}
+        <div class="showdown-waiting-text">🏜️ The showdown is over.</div>
+      {{else}}
+        <div class="showdown-shot-status">
+          {{#if isWinnerShot}}
+            <p>🔫 <strong>{{winnerName}}</strong> shoots first!</p>
+          {{/if}}
+          {{#if isLoserShot}}
+            <p>🔫 <strong>{{loserName}}</strong> returns fire!</p>
+          {{/if}}
+        </div>
+
+        {{#if isPlayersTurnToShoot}}
+          {{!-- Player's turn — they see FIRE button via dialog prompt --}}
+          <div class="showdown-waiting-text">🔫 Your turn! A dialog should appear...</div>
+        {{else}}
+          {{#if isGM}}
+            <button type="button" class="showdown-btn showdown-btn-shot" data-action="resolveShots">🔫 {{currentShooterName}} — Fire!</button>
+          {{else}}
+            <div class="showdown-waiting-text">🔫 {{currentShooterName}} takes aim...</div>
+          {{/if}}
+        {{/if}}
+      {{/if}}
+    {{/if}}
+
+    {{!-- End Showdown (GM always available) --}}
+    {{#if isGM}}
+      <button type="button" class="showdown-btn showdown-btn-end" data-action="endShowdown">🚪 End Showdown</button>
+    {{/if}}
+
+  </div>
+
+</div>
+
+{{else}}
+<div class="showdown-tracker-inactive">
+  <p>No active Showdown.</p>
+</div>
+{{/if}}
